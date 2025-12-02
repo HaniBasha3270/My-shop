@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إدارة البقالة</title>
+    <title>نظام متجر ومخزن البقالة المتكامل</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
@@ -13,6 +12,9 @@
             --secondary-color: #f8f9fa;
             --accent-color: #ffc107;
             --text-color: #333;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
         }
 
         body {
@@ -33,20 +35,26 @@
             color: rgba(255, 255, 255, 0.8);
             padding: 15px 20px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
         }
 
         .sidebar .nav-link:hover,
         .sidebar .nav-link.active {
             color: white;
             background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
         }
 
         .sidebar .nav-link i {
             margin-left: 10px;
+            width: 20px;
+            text-align: center;
         }
 
         .main-content {
             padding: 20px;
+            background-color: #fff;
+            min-height: 100vh;
         }
 
         .card {
@@ -54,6 +62,11 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
             border: none;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
         }
 
         .card-header {
@@ -61,16 +74,19 @@
             color: white;
             border-radius: 10px 10px 0 0 !important;
             font-weight: bold;
+            font-size: 1.1rem;
         }
 
         .dashboard-card {
             text-align: center;
             padding: 20px;
             transition: transform 0.3s;
+            border-left: 4px solid var(--primary-color);
         }
 
         .dashboard-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
 
         .dashboard-card i {
@@ -83,58 +99,172 @@
             font-size: 2rem;
             font-weight: bold;
             color: var(--primary-color);
+            margin: 10px 0;
         }
 
         .table th {
             background-color: var(--primary-color);
             color: white;
+            border: none;
+        }
+
+        .table td {
+            vertical-align: middle;
         }
 
         .btn-primary {
             background-color: var(--primary-color);
             border-color: var(--primary-color);
+            padding: 8px 20px;
+            font-weight: 500;
         }
 
         .btn-primary:hover {
             background-color: #1e4080;
             border-color: #1e4080;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            border-color: var(--warning-color);
         }
 
         .navbar-brand {
             font-weight: bold;
             font-size: 1.5rem;
+            color: var(--primary-color) !important;
         }
 
-        .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 2s linear infinite;
-            margin: 20px auto;
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: normal;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .status-available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-low {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-out {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .product-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .stock-alert {
+            border-right: 4px solid var(--danger-color);
+            background-color: #f8f9fa;
+        }
+
+        .stock-warning {
+            border-right: 4px solid var(--warning-color);
+            background-color: #fffdf6;
         }
 
         @media (max-width: 768px) {
             .sidebar {
                 min-height: auto;
+                margin-bottom: 20px;
             }
+            .main-content {
+                padding: 10px;
+            }
+        }
+
+        .sale-item {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 5px;
+        }
+
+        .warehouse-card {
+            border-top: 3px solid var(--primary-color);
+        }
+
+        .inventory-movement {
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            background-color: #f8f9fa;
+        }
+
+        .movement-in {
+            border-right: 3px solid var(--success-color);
+        }
+
+        .movement-out {
+            border-right: 3px solid var(--danger-color);
+        }
+
+        .movement-transfer {
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            opacity: 0.8;
         }
     </style>
 </head>
-
 <body>
     <div class="container-fluid">
         <div class="row">
             <!-- الشريط الجانبي -->
-            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar">
                 <div class="position-sticky pt-3">
-                    <h4 class="text-center p-3 border-bottom">إدارة البقالة</h4>
+                    <h4 class="text-center p-3 border-bottom">
+                        <i class="fas fa-store"></i>
+                        متجر البقالة المتكامل
+                    </h4>
                     <ul class="nav flex-column">
                         <li class="nav-item">
                             <a class="nav-link active" href="#" data-section="dashboard">
@@ -145,25 +275,37 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#" data-section="products">
                                 <i class="fas fa-box"></i>
-                                إدارة السلع
+                                إدارة المنتجات
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" data-section="add-product">
-                                <i class="fas fa-plus-circle"></i>
-                                إضافة سلعة جديدة
+                            <a class="nav-link" href="#" data-section="store">
+                                <i class="fas fa-shopping-basket"></i>
+                                نقاط البيع
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="inventory">
+                                <i class="fas fa-warehouse"></i>
+                                إدارة المخزن
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#" data-section="sales">
                                 <i class="fas fa-shopping-cart"></i>
-                                إدارة المبيعات
+                                المبيعات
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" data-section="add-sale">
-                                <i class="fas fa-cash-register"></i>
-                                تسجيل مبيعات
+                            <a class="nav-link" href="#" data-section="warehouse">
+                                <i class="fas fa-boxes"></i>
+                                المستودعات
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="suppliers">
+                                <i class="fas fa-truck"></i>
+                                الموردين
                             </a>
                         </li>
                         <li class="nav-item">
@@ -173,6 +315,11 @@
                             </a>
                         </li>
                     </ul>
+                    
+                    <div class="mt-4 p-3 text-center">
+                        <div class="text-white-50 small">الإصدار 1.0</div>
+                        <div class="text-white-50 small">متجر البقالة المتكامل</div>
+                    </div>
                 </div>
             </nav>
 
@@ -185,15 +332,22 @@
                             data-bs-target="#sidebar">
                             <span class="navbar-toggler-icon"></span>
                         </button>
-                        <span class="navbar-brand">نظام إدارة البقالة</span>
-                        <div class="d-flex">
-                            <span class="navbar-text me-3">
-                                <i class="fas fa-user me-2"></i>مدير النظام
-                            </span>
-                            <span class="navbar-text">
-                                <i class="fas fa-circle me-1" id="connection-status" style="color: #ccc;"></i>
-                                <span id="connection-text">جاري الاتصال...</span>
-                            </span>
+                        <span class="navbar-brand">
+                            <i class="fas fa-store me-2"></i>نظام إدارة متجر البقالة
+                        </span>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <span class="badge bg-primary" id="current-time"></span>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user me-2"></i>مدير النظام
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>الإعدادات</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>تسجيل خروج</a></li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </nav>
@@ -202,34 +356,63 @@
                 <div id="content">
                     <!-- قسم لوحة التحكم -->
                     <section id="dashboard-section" class="content-section">
-                        <h2 class="mb-4">لوحة التحكم</h2>
-                        <div class="row">
-                            <div class="col-md-3 mb-4">
-                                <div class="card dashboard-card">
-                                    <i class="fas fa-boxes"></i>
-                                    <h5>إجمالي السلع</h5>
-                                    <div class="number" id="total-products">0</div>
+                        <h2 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>لوحة التحكم الرئيسية</h2>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>إجمالي المبيعات</h6>
+                                            <div class="stat-number" id="total-sales">0 ريال</div>
+                                            <small>هذا الشهر</small>
+                                        </div>
+                                        <div class="stat-icon">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-3 mb-4">
-                                <div class="card dashboard-card">
-                                    <i class="fas fa-shopping-cart"></i>
-                                    <h5>المبيعات اليوم</h5>
-                                    <div class="number" id="today-sales">0</div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>المنتجات</h6>
+                                            <div class="stat-number" id="total-products">0</div>
+                                            <small>في المخزن</small>
+                                        </div>
+                                        <div class="stat-icon">
+                                            <i class="fas fa-boxes"></i>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-3 mb-4">
-                                <div class="card dashboard-card">
-                                    <i class="fas fa-money-bill-wave"></i>
-                                    <h5>الإيرادات اليوم</h5>
-                                    <div class="number" id="today-revenue">0 ريال</div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>المخزون</h6>
+                                            <div class="stat-number" id="total-inventory-value">0 ريال</div>
+                                            <small>القيمة الإجمالية</small>
+                                        </div>
+                                        <div class="stat-icon">
+                                            <i class="fas fa-warehouse"></i>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-3 mb-4">
-                                <div class="card dashboard-card">
-                                    <i class="fas fa-exclamation-circle"></i>
-                                    <h5>السلع المنخفضة</h5>
-                                    <div class="number" id="low-stock">0</div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>الموردين</h6>
+                                            <div class="stat-number" id="total-suppliers">0</div>
+                                            <small>نشطين</small>
+                                        </div>
+                                        <div class="stat-icon">
+                                            <i class="fas fa-truck"></i>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -237,20 +420,55 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="card">
-                                    <div class="card-header">السلع الأكثر مبيعاً</div>
+                                    <div class="card-header">
+                                        <i class="fas fa-chart-line me-2"></i>إحصائيات سريعة
+                                    </div>
                                     <div class="card-body">
-                                        <div id="top-products-list">
-                                            <div class="loader"></div>
+                                        <div class="list-group">
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                <span><i class="fas fa-shopping-cart text-primary me-2"></i>مبيعات اليوم</span>
+                                                <span class="badge bg-primary rounded-pill" id="today-sales-count">0</span>
+                                            </div>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                <span><i class="fas fa-exclamation-triangle text-warning me-2"></i>منتجات منخفضة</span>
+                                                <span class="badge bg-warning rounded-pill" id="low-stock-count">0</span>
+                                            </div>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                <span><i class="fas fa-truck text-success me-2"></i>طلبات الموردين</span>
+                                                <span class="badge bg-success rounded-pill" id="pending-orders">0</span>
+                                            </div>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                <span><i class="fas fa-clock text-info me-2"></i>حركات اليوم</span>
+                                                <span class="badge bg-info rounded-pill" id="today-movements">0</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            
                             <div class="col-md-6">
                                 <div class="card">
-                                    <div class="card-header">آخر المبيعات</div>
+                                    <div class="card-header">
+                                        <i class="fas fa-exclamation-circle me-2"></i>تنبيهات المخزون
+                                    </div>
                                     <div class="card-body">
-                                        <div id="recent-sales-list">
-                                            <div class="loader"></div>
+                                        <div id="inventory-alerts">
+                                            <!-- سيتم ملؤها بالبيانات -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <i class="fas fa-history me-2"></i>آخر الحركات
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="recent-activities">
+                                            <!-- سيتم ملؤها بالبيانات -->
                                         </div>
                                     </div>
                                 </div>
@@ -258,14 +476,20 @@
                         </div>
                     </section>
 
-                    <!-- قسم إدارة السلع -->
+                    <!-- قسم إدارة المنتجات -->
                     <section id="products-section" class="content-section d-none">
-                        <h2 class="mb-4">إدارة السلع</h2>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2><i class="fas fa-box me-2"></i>إدارة المنتجات</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                                <i class="fas fa-plus me-2"></i>إضافة منتج جديد
+                            </button>
+                        </div>
+
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
-                                <span>قائمة السلع</span>
+                                <span>قائمة المنتجات</span>
                                 <div class="input-group w-25">
-                                    <input type="text" class="form-control" placeholder="بحث..." id="product-search">
+                                    <input type="text" class="form-control" placeholder="بحث عن منتج..." id="product-search">
                                     <button class="btn btn-outline-secondary" type="button">
                                         <i class="fas fa-search"></i>
                                     </button>
@@ -277,20 +501,18 @@
                                         <thead>
                                             <tr>
                                                 <th>#</th>
-                                                <th>اسم السلعة</th>
+                                                <th>الصورة</th>
+                                                <th>اسم المنتج</th>
                                                 <th>الفئة</th>
                                                 <th>السعر</th>
-                                                <th>الكمية المتاحة</th>
+                                                <th>المخزون</th>
+                                                <th>المستودع</th>
                                                 <th>الحالة</th>
                                                 <th>الإجراءات</th>
                                             </tr>
                                         </thead>
                                         <tbody id="products-table-body">
-                                            <tr>
-                                                <td colspan="7" class="text-center">
-                                                    <div class="loader"></div>
-                                                </td>
-                                            </tr>
+                                            <!-- سيتم ملؤها بالبيانات -->
                                         </tbody>
                                     </table>
                                 </div>
@@ -298,73 +520,157 @@
                         </div>
                     </section>
 
-                    <!-- قسم إضافة سلعة جديدة -->
-                    <section id="add-product-section" class="content-section d-none">
-                        <h2 class="mb-4">إضافة سلعة جديدة</h2>
-                        <div class="card">
-                            <div class="card-header">تفاصيل السلعة</div>
-                            <div class="card-body">
-                                <form id="add-product-form">
-                                    <div class="row">
-                                        <div class="col-md-6 mb-3">
-                                            <label for="product-name" class="form-label">اسم السلعة</label>
-                                            <input type="text" class="form-control" id="product-name" required>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label for="product-category" class="form-label">الفئة</label>
-                                            <select class="form-select" id="product-category" required>
-                                                <option value="">اختر الفئة</option>
-                                                <option value="معلبات">معلبات</option>
-                                                <option value="مشروبات">مشروبات</option>
-                                                <option value="منظفات">منظفات</option>
-                                                <option value="ألبان">ألبان</option>
-                                                <option value="حلويات">حلويات</option>
-                                                <option value="مواد غذائية أساسية">مواد غذائية أساسية</option>
-                                            </select>
+                    <!-- قسم نقاط البيع -->
+                    <section id="store-section" class="content-section d-none">
+                        <h2 class="mb-4"><i class="fas fa-shopping-basket me-2"></i>نقطة البيع (الكاشير)</h2>
+                        
+                        <div class="row">
+                            <!-- قائمة المنتجات -->
+                            <div class="col-md-8">
+                                <div class="card mb-4">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <span>قائمة المنتجات المتاحة</span>
+                                        <div class="input-group w-50">
+                                            <input type="text" class="form-control" placeholder="بحث سريع..." id="pos-search">
+                                            <button class="btn btn-outline-secondary" type="button">
+                                                <i class="fas fa-search"></i>
+                                            </button>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="col-md-4 mb-3">
-                                            <label for="product-price" class="form-label">سعر البيع</label>
-                                            <input type="number" class="form-control" id="product-price" min="0"
-                                                step="0.01" required>
-                                        </div>
-                                        <div class="col-md-4 mb-3">
-                                            <label for="product-cost" class="form-label">سعر التكلفة</label>
-                                            <input type="number" class="form-control" id="product-cost" min="0"
-                                                step="0.01" required>
-                                        </div>
-                                        <div class="col-md-4 mb-3">
-                                            <label for="product-quantity" class="form-label">الكمية الأولية</label>
-                                            <input type="number" class="form-control" id="product-quantity" min="0"
-                                                required>
+                                    <div class="card-body">
+                                        <div class="row" id="pos-products-list">
+                                            <!-- سيتم ملؤها بالبيانات -->
                                         </div>
                                     </div>
-                                    <div class="mb-3">
-                                        <label for="product-description" class="form-label">وصف السلعة (اختياري)</label>
-                                        <textarea class="form-control" id="product-description" rows="3"></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- سلة المشتريات -->
+                            <div class="col-md-4">
+                                <div class="card sticky-top" style="top: 20px;">
+                                    <div class="card-header bg-success text-white">
+                                        <i class="fas fa-shopping-cart me-2"></i>سلة المشتريات
                                     </div>
-                                    <button type="submit" class="btn btn-primary">
-                                        <span id="add-product-btn-text">إضافة السلعة</span>
-                                        <div class="spinner-border spinner-border-sm d-none" id="add-product-spinner" role="status">
-                                            <span class="visually-hidden">جاري الإضافة...</span>
+                                    <div class="card-body">
+                                        <div id="pos-cart-items" class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                                            <!-- سيتم ملؤها بالبيانات -->
                                         </div>
-                                    </button>
-                                </form>
+                                        
+                                        <div class="border-top pt-3">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>المجموع الفرعي:</span>
+                                                <span id="pos-subtotal">0.00 ريال</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-3">
+                                                <strong>الإجمالي:</strong>
+                                                <strong id="pos-total">0.00 ريال</strong>
+                                            </div>
+                                            
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-success" id="complete-sale" disabled>
+                                                    <i class="fas fa-check me-2"></i>إتمام البيع
+                                                </button>
+                                                <button class="btn btn-outline-danger" id="clear-cart">
+                                                    <i class="fas fa-trash me-2"></i>إفراغ السلة
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </section>
 
-                    <!-- قسم إدارة المبيعات -->
-                    <section id="sales-section" class="content-section d-none">
-                        <h2 class="mb-4">إدارة المبيعات</h2>
+                    <!-- قسم إدارة المخزن -->
+                    <section id="inventory-section" class="content-section d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2><i class="fas fa-warehouse me-2"></i>إدارة المخزن</h2>
+                            <div>
+                                <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addMovementModal">
+                                    <i class="fas fa-plus me-2"></i>حركة جديدة
+                                </button>
+                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#inventoryReportModal">
+                                    <i class="fas fa-print me-2"></i>تقرير الجرد
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-boxes"></i>
+                                    <h6>إجمالي الأصناف</h6>
+                                    <div class="number" id="total-items">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <h6>حركات الشهر</h6>
+                                    <div class="number" id="month-movements">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <h6>منخفضة المخزون</h6>
+                                    <div class="number" id="low-inventory">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-truck-loading"></i>
+                                    <h6>يحتاج إعادة ترتيب</h6>
+                                    <div class="number" id="need-reorder">0</div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
-                                <span>سجل المبيعات</span>
+                                <span>حركات المخزون</span>
                                 <div class="input-group w-25">
-                                    <input type="date" class="form-control" id="sales-date-filter">
-                                    <button class="btn btn-outline-secondary" type="button" id="filter-sales">
+                                    <input type="date" class="form-control" id="inventory-date-filter">
+                                    <button class="btn btn-outline-secondary" type="button" id="filter-inventory">
                                         <i class="fas fa-filter"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>التاريخ</th>
+                                                <th>نوع الحركة</th>
+                                                <th>المنتج</th>
+                                                <th>الكمية</th>
+                                                <th>من/إلى</th>
+                                                <th>الملاحظات</th>
+                                                <th>المستخدم</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inventory-table-body">
+                                            <!-- سيتم ملؤها بالبيانات -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- قسم المبيعات -->
+                    <section id="sales-section" class="content-section d-none">
+                        <h2 class="mb-4"><i class="fas fa-shopping-cart me-2"></i>إدارة المبيعات</h2>
+                        
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span>سجل الفواتير</span>
+                                <div class="input-group w-50">
+                                    <input type="date" class="form-control" id="sales-date-filter">
+                                    <button class="btn btn-outline-primary" type="button" id="filter-sales">
+                                        <i class="fas fa-filter me-2"></i>تصفية
                                     </button>
                                 </div>
                             </div>
@@ -376,17 +682,15 @@
                                                 <th>#</th>
                                                 <th>رقم الفاتورة</th>
                                                 <th>التاريخ</th>
-                                                <th>إجمالي الفاتورة</th>
-                                                <th>عدد العناصر</th>
+                                                <th>العميل</th>
+                                                <th>عدد المنتجات</th>
+                                                <th>الإجمالي</th>
+                                                <th>طريقة الدفع</th>
                                                 <th>الإجراءات</th>
                                             </tr>
                                         </thead>
                                         <tbody id="sales-table-body">
-                                            <tr>
-                                                <td colspan="6" class="text-center">
-                                                    <div class="loader"></div>
-                                                </td>
-                                            </tr>
+                                            <!-- سيتم ملؤها بالبيانات -->
                                         </tbody>
                                     </table>
                                 </div>
@@ -394,75 +698,49 @@
                         </div>
                     </section>
 
-                    <!-- قسم تسجيل المبيعات -->
-                    <section id="add-sale-section" class="content-section d-none">
-                        <h2 class="mb-4">تسجيل مبيعات</h2>
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="card mb-4">
-                                    <div class="card-header">إضافة عناصر للفاتورة</div>
-                                    <div class="card-body">
-                                        <div class="row mb-3">
-                                            <div class="col-md-8">
-                                                <select class="form-select" id="product-select">
-                                                    <option value="">جاري تحميل السلع...</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <input type="number" class="form-control" id="sale-quantity" min="1"
-                                                    value="1" placeholder="الكمية">
-                                            </div>
-                                            <div class="col-md-2">
-                                                <button class="btn btn-primary w-100" id="add-to-cart">إضافة</button>
-                                            </div>
-                                        </div>
-                                        <div class="table-responsive">
-                                            <table class="table table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th>السلعة</th>
-                                                        <th>الكمية</th>
-                                                        <th>السعر</th>
-                                                        <th>المجموع</th>
-                                                        <th>الإجراءات</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="cart-items">
-                                                    <tr>
-                                                        <td colspan="5" class="text-center text-muted">
-                                                            لم يتم إضافة أي سلع بعد
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="card">
-                                    <div class="card-header">تفاصيل الفاتورة</div>
-                                    <div class="card-body">
-                                        <div class="d-flex justify-content-between mb-2">
-                                            <span>عدد العناصر:</span>
-                                            <span id="items-count">0</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between mb-2">
-                                            <span>المجموع الفرعي:</span>
-                                            <span id="subtotal">0.00 ريال</span>
-                                        </div>
-                                        <hr>
-                                        <div class="d-flex justify-content-between mb-3">
-                                            <strong>الإجمالي:</strong>
-                                            <strong id="total-amount">0.00 ريال</strong>
-                                        </div>
-                                        <button class="btn btn-success w-100" id="complete-sale" disabled>
-                                            <span id="complete-sale-text">إتمام البيع</span>
-                                            <div class="spinner-border spinner-border-sm d-none" id="complete-sale-spinner" role="status">
-                                                <span class="visually-hidden">جاري المعالجة...</span>
-                                            </div>
-                                        </button>
-                                    </div>
+                    <!-- قسم المستودعات -->
+                    <section id="warehouse-section" class="content-section d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2><i class="fas fa-boxes me-2"></i>إدارة المستودعات</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addWarehouseModal">
+                                <i class="fas fa-plus me-2"></i>إضافة مستودع
+                            </button>
+                        </div>
+
+                        <div class="row" id="warehouses-container">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </section>
+
+                    <!-- قسم الموردين -->
+                    <section id="suppliers-section" class="content-section d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2><i class="fas fa-truck me-2"></i>إدارة الموردين</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+                                <i class="fas fa-plus me-2"></i>إضافة مورد
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>اسم المورد</th>
+                                                <th>رقم الهاتف</th>
+                                                <th>البريد الإلكتروني</th>
+                                                <th>المنتجات</th>
+                                                <th>آخر طلب</th>
+                                                <th>الحالة</th>
+                                                <th>الإجراءات</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="suppliers-table-body">
+                                            <!-- سيتم ملؤها بالبيانات -->
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -470,46 +748,59 @@
 
                     <!-- قسم التقارير -->
                     <section id="reports-section" class="content-section d-none">
-                        <h2 class="mb-4">التقارير</h2>
-                        <div class="row">
-                            <div class="col-md-6 mb-4">
+                        <h2 class="mb-4"><i class="fas fa-chart-bar me-2"></i>التقارير والإحصائيات</h2>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
                                 <div class="card">
-                                    <div class="card-header">تقرير المبيعات</div>
+                                    <div class="card-header">مبيعات الشهر</div>
                                     <div class="card-body">
-                                        <canvas id="sales-chart" height="250"></canvas>
+                                        <canvas id="sales-chart" height="200"></canvas>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 mb-4">
+                            <div class="col-md-6">
                                 <div class="card">
-                                    <div class="card-header">تقرير السلع</div>
+                                    <div class="card-header>توزيع المنتجات</div>
                                     <div class="card-body">
-                                        <canvas id="products-chart" height="250"></canvas>
+                                        <canvas id="products-chart" height="200"></canvas>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="card">
-                            <div class="card-header">تقرير المخزون المنخفض</div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th>اسم السلعة</th>
-                                                <th>الكمية المتاحة</th>
-                                                <th>حد التنبيه</th>
-                                                <th>الحالة</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="low-stock-table">
-                                            <tr>
-                                                <td colspan="4" class="text-center">
-                                                    <div class="loader"></div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header>تقارير المخزون</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="card">
+                                                    <div class="card-body text-center">
+                                                        <h5>الأكثر مبيعاً</h5>
+                                                        <div id="top-selling"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="card">
+                                                    <div class="card-body text-center">
+                                                        <h5>الأقل حركة</h5>
+                                                        <div id="slow-moving"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="card">
+                                                    <div class="card-body text-center">
+                                                        <h5>منتهية الصلاحية</h5>
+                                                        <div id="expiring-soon"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -519,224 +810,241 @@
         </div>
     </div>
 
-    <!-- نموذج تعديل السلعة -->
-    <div class="modal fade" id="editProductModal" tabindex="-1">
-        <div class="modal-dialog">
+    <!-- جميع النماذج Modals -->
+    <!-- نموذج إضافة منتج -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">تعديل السلعة</h5>
+                    <h5 class="modal-title">إضافة منتج جديد</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="edit-product-form">
-                        <input type="hidden" id="edit-product-id">
-                        <div class="mb-3">
-                            <label for="edit-product-name" class="form-label">اسم السلعة</label>
-                            <input type="text" class="form-control" id="edit-product-name" required>
+                    <form id="add-product-form">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">اسم المنتج *</label>
+                                <input type="text" class="form-control" id="product-name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الفئة *</label>
+                                <select class="form-select" id="product-category" required>
+                                    <option value="">اختر الفئة</option>
+                                    <option value="معلبات">معلبات</option>
+                                    <option value="مشروبات">مشروبات</option>
+                                    <option value="منظفات">منظفات</option>
+                                    <option value="ألبان">ألبان</option>
+                                    <option value="حلويات">حلويات</option>
+                                    <option value="مواد غذائية أساسية">مواد غذائية أساسية</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label for="edit-product-category" class="form-label">الفئة</label>
-                            <select class="form-select" id="edit-product-category" required>
-                                <option value="معلبات">معلبات</option>
-                                <option value="مشروبات">مشروبات</option>
-                                <option value="منظفات">منظفات</option>
-                                <option value="ألبان">ألبان</option>
-                                <option value="حلويات">حلويات</option>
-                                <option value="مواد غذائية أساسية">مواد غذائية أساسية</option>
-                            </select>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">سعر البيع *</label>
+                                <input type="number" class="form-control" id="product-price" min="0" step="0.01" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">سعر التكلفة *</label>
+                                <input type="number" class="form-control" id="product-cost" min="0" step="0.01" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">الكمية الأولية *</label>
+                                <input type="number" class="form-control" id="product-quantity" min="0" required>
+                            </div>
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="edit-product-price" class="form-label">سعر البيع</label>
-                                <input type="number" class="form-control" id="edit-product-price" min="0" step="0.01"
-                                    required>
+                                <label class="form-label">المستودع</label>
+                                <select class="form-select" id="product-warehouse">
+                                    <option value="المستودع الرئيسي">المستودع الرئيسي</option>
+                                </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label for="edit-product-quantity" class="form-label">الكمية</label>
-                                <input type="number" class="form-control" id="edit-product-quantity" min="0" required>
+                                <label class="form-label">حد التنبيه</label>
+                                <input type="number" class="form-control" id="product-alert" min="0" value="10">
                             </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوصف</label>
+                            <textarea class="form-control" id="product-description" rows="3"></textarea>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-                    <button type="button" class="btn btn-primary" id="save-product-changes">
-                        <span id="save-changes-text">حفظ التغييرات</span>
-                        <div class="spinner-border spinner-border-sm d-none" id="save-changes-spinner" role="status">
-                            <span class="visually-hidden">جاري الحفظ...</span>
-                        </div>
-                    </button>
+                    <button type="button" class="btn btn-primary" id="save-product">حفظ المنتج</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Firebase SDKs -->
-    <script type="module">
-        // Import the functions you need from the SDKs you need
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push, set, onValue, update, remove, get, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+    <!-- نموذج حركة المخزون -->
+    <div class="modal fade" id="addMovementModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة حركة مخزون</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="movement-form">
+                        <div class="mb-3">
+                            <label class="form-label">نوع الحركة *</label>
+                            <select class="form-select" id="movement-type" required>
+                                <option value="">اختر النوع</option>
+                                <option value="دخول">دخول مخزون</option>
+                                <option value="خروج">خروج مخزون</option>
+                                <option value="تحويل">تحويل بين مستودعات</option>
+                                <option value="تالف">تالف/فاقد</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">المنتج *</label>
+                            <select class="form-select" id="movement-product" required>
+                                <option value="">اختر المنتج</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الكمية *</label>
+                            <input type="number" class="form-control" id="movement-quantity" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الملاحظات</label>
+                            <textarea class="form-control" id="movement-notes" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="save-movement">حفظ الحركة</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        // Your web app's Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyDFT2NLywM186qbjDfQXkC_N7fmLL4WZ0g",
-            authDomain: "my-shop-febac.firebaseapp.com",
-            databaseURL: "https://my-shop-febac-default-rtdb.firebaseio.com",
-            projectId: "my-shop-febac",
-            storageBucket: "my-shop-febac.firebasestorage.app",
-            messagingSenderId: "143215581020",
-            appId: "1:143215581020:web:660dfada1620c63f299399",
-            measurementId: "G-CT5PR87DVQ"
-        };
+    <!-- نموذج إضافة مورد -->
+    <div class="modal fade" id="addSupplierModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة مورد جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="supplier-form">
+                        <div class="mb-3">
+                            <label class="form-label">اسم المورد *</label>
+                            <input type="text" class="form-control" id="supplier-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">رقم الهاتف *</label>
+                            <input type="tel" class="form-control" id="supplier-phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="supplier-email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">العنوان</label>
+                            <textarea class="form-control" id="supplier-address" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="save-supplier">حفظ المورد</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const database = getDatabase(app);
-        const analytics = getAnalytics(app);
-
-        // جعل Firebase متاحاً بشكل عام
-        window.firebaseApp = app;
-        window.firebaseDatabase = database;
-    </script>
+    <!-- نموذج إضافة مستودع -->
+    <div class="modal fade" id="addWarehouseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة مستودع جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="warehouse-form">
+                        <div class="mb-3">
+                            <label class="form-label">اسم المستودع *</label>
+                            <input type="text" class="form-control" id="warehouse-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الموقع</label>
+                            <input type="text" class="form-control" id="warehouse-location">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">السعة (وحدة)</label>
+                            <input type="number" class="form-control" id="warehouse-capacity" min="0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">المسؤول</label>
+                            <input type="text" class="form-control" id="warehouse-manager">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="save-warehouse">حفظ المستودع</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // كائنات Firebase
-        let database;
-        let productsRef;
-        let salesRef;
-
-        // بيانات التطبيق
-        let products = [];
-        let sales = [];
+        // بيانات التطبيق الرئيسية
+        let products = JSON.parse(localStorage.getItem('groceryProducts')) || [];
+        let sales = JSON.parse(localStorage.getItem('grocerySales')) || [];
+        let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+        let suppliers = JSON.parse(localStorage.getItem('suppliers')) || [];
+        let warehouses = JSON.parse(localStorage.getItem('warehouses')) || [
+            { id: 1, name: "المستودع الرئيسي", location: "المقر الرئيسي", capacity: 1000, current: 0, manager: "مدير النظام" }
+        ];
         let cart = [];
-        let currentProductId = 0;
-        let currentSaleId = 0;
-
-        // حالات الاتصال
-        let isConnected = false;
+        let currentSale = null;
 
         // تهيئة التطبيق
         document.addEventListener('DOMContentLoaded', function () {
-            // انتظر حتى يتم تحميل Firebase
-            setTimeout(() => {
-                initializeFirebase();
-                setupEventListeners();
-                loadDashboard();
-            }, 100);
+            initializeData();
+            setupEventListeners();
+            showSection('dashboard');
+            updateTime();
+            setInterval(updateTime, 60000);
         });
 
-        function initializeFirebase() {
-            if (!window.firebaseDatabase) {
-                console.error('Firebase لم يتم تحميله بشكل صحيح');
-                updateConnectionStatus(false);
-                return;
+        function initializeData() {
+            // بيانات المنتجات الافتراضية
+            if (products.length === 0) {
+                products = [
+                    { id: 1, name: "أرز بسمتي", category: "مواد غذائية أساسية", price: 25, cost: 20, quantity: 50, warehouse: "المستودع الرئيسي", alertLevel: 10, description: "أرز بسمتي عالي الجودة", barcode: "001" },
+                    { id: 2, name: "زيت زيتون", category: "مواد غذائية أساسية", price: 45, cost: 35, quantity: 30, warehouse: "المستودع الرئيسي", alertLevel: 5, description: "زيت زيتون بكر ممتاز", barcode: "002" },
+                    { id: 3, name: "مشروبات غازية", category: "مشروبات", price: 3, cost: 2, quantity: 100, warehouse: "المستودع الرئيسي", alertLevel: 20, description: "علب مشروبات غازية 330 مل", barcode: "003" },
+                    { id: 4, name: "معجون أسنان", category: "منظفات", price: 8, cost: 5, quantity: 40, warehouse: "المستودع الرئيسي", alertLevel: 10, description: "معجون أسنان بنكهة النعناع", barcode: "004" },
+                    { id: 5, name: "حليب طازج", category: "ألبان", price: 6, cost: 4, quantity: 20, warehouse: "المستودع الرئيسي", alertLevel: 5, description: "حليب طازج 1 لتر", barcode: "005" },
+                    { id: 6, name: "شوكولاتة", category: "حلويات", price: 12, cost: 8, quantity: 60, warehouse: "المستودع الرئيسي", alertLevel: 15, description: "شوكولاتة بالحليب", barcode: "006" },
+                    { id: 7, name: "قهوة تركية", category: "مشروبات", price: 35, cost: 25, quantity: 25, warehouse: "المستودع الرئيسي", alertLevel: 5, description: "قهوة تركية ممتازة", barcode: "007" },
+                    { id: 8, name: "سكر", category: "مواد غذائية أساسية", price: 18, cost: 12, quantity: 45, warehouse: "المستودع الرئيسي", alertLevel: 10, description: "سكر أبيض ناعم", barcode: "008" }
+                ];
+                saveProducts();
             }
 
-            database = window.firebaseDatabase;
-            productsRef = ref(database, 'products');
-            salesRef = ref(database, 'sales');
-
-            // مراقبة حالة الاتصال
-            const connectedRef = ref(database, '.info/connected');
-            onValue(connectedRef, (snap) => {
-                isConnected = snap.val() === true;
-                updateConnectionStatus(isConnected);
-                
-                if (isConnected) {
-                    loadInitialData();
-                }
-            });
-        }
-
-        function updateConnectionStatus(connected) {
-            const statusIcon = document.getElementById('connection-status');
-            const statusText = document.getElementById('connection-text');
-            
-            if (connected) {
-                statusIcon.style.color = '#28a745';
-                statusText.textContent = 'متصل';
-            } else {
-                statusIcon.style.color = '#dc3545';
-                statusText.textContent = 'غير متصل';
+            // بيانات الموردين الافتراضية
+            if (suppliers.length === 0) {
+                suppliers = [
+                    { id: 1, name: "شركة الأغذية المتحدة", phone: "0551234567", email: "info@unitedfood.com", address: "الرياض، حي العليا", products: ["أرز", "سكر", "زيت"], lastOrder: "2024-01-15" },
+                    { id: 2, name: "مصنع المشروبات الحديث", phone: "0569876543", email: "sales@modernbeverages.com", address: "جدة، حي الصفا", products: ["مشروبات غازية", "عصائر"], lastOrder: "2024-01-10" }
+                ];
+                saveSuppliers();
             }
-        }
 
-        async function loadInitialData() {
-            try {
-                await Promise.all([
-                    loadProductsFromFirebase(),
-                    loadSalesFromFirebase()
-                ]);
-                
-                // تحديث العرض الحالي
-                const activeSection = document.querySelector('.nav-link.active').getAttribute('data-section');
-                showSection(activeSection);
-            } catch (error) {
-                console.error('خطأ في تحميل البيانات:', error);
-            }
-        }
-
-        async function loadProductsFromFirebase() {
-            return new Promise((resolve, reject) => {
-                onValue(productsRef, (snapshot) => {
-                    products = [];
-                    currentProductId = 0;
-                    
-                    if (snapshot.exists()) {
-                        const data = snapshot.val();
-                        Object.keys(data).forEach(key => {
-                            const product = data[key];
-                            product.id = key;
-                            products.push(product);
-                            
-                            // تحديث أعلى معرف
-                            const numId = parseInt(key.replace('product', ''));
-                            if (numId > currentProductId) {
-                                currentProductId = numId;
-                            }
-                        });
-                    }
-                    
-                    console.log('تم تحميل المنتجات:', products.length);
-                    resolve();
-                }, (error) => {
-                    console.error('خطأ في تحميل المنتجات:', error);
-                    reject(error);
-                });
-            });
-        }
-
-        async function loadSalesFromFirebase() {
-            return new Promise((resolve, reject) => {
-                onValue(salesRef, (snapshot) => {
-                    sales = [];
-                    currentSaleId = 0;
-                    
-                    if (snapshot.exists()) {
-                        const data = snapshot.val();
-                        Object.keys(data).forEach(key => {
-                            const sale = data[key];
-                            sale.id = key;
-                            sales.push(sale);
-                            
-                            // تحديث أعلى معرف
-                            const numId = parseInt(key.replace('sale', ''));
-                            if (numId > currentSaleId) {
-                                currentSaleId = numId;
-                            }
-                        });
-                    }
-                    
-                    console.log('تم تحميل المبيعات:', sales.length);
-                    resolve();
-                }, (error) => {
-                    console.error('خطأ في تحميل المبيعات:', error);
-                    reject(error);
-                });
-            });
+            // بيانات المستودعات
+            saveWarehouses();
         }
 
         function setupEventListeners() {
@@ -747,7 +1055,6 @@
                     const section = this.getAttribute('data-section');
                     showSection(section);
 
-                    // تحديث النشاط في القائمة الجانبية
                     document.querySelectorAll('.nav-link').forEach(item => {
                         item.classList.remove('active');
                     });
@@ -755,38 +1062,44 @@
                 });
             });
 
-            // إضافة منتج جديد
-            document.getElementById('add-product-form').addEventListener('submit', function (e) {
-                e.preventDefault();
-                addNewProduct();
-            });
+            // حفظ المنتج
+            document.getElementById('save-product').addEventListener('click', saveProduct);
 
-            // إضافة عنصر إلى سلة التسوق
-            document.getElementById('add-to-cart').addEventListener('click', addToCart);
-
-            // إتمام عملية البيع
+            // إتمام البيع
             document.getElementById('complete-sale').addEventListener('click', completeSale);
 
-            // حفظ التغييرات على المنتج
-            document.getElementById('save-product-changes').addEventListener('click', saveProductChanges);
+            // إفراغ السلة
+            document.getElementById('clear-cart').addEventListener('click', clearCart);
+
+            // حفظ حركة المخزون
+            document.getElementById('save-movement').addEventListener('click', saveMovement);
+
+            // حفظ المورد
+            document.getElementById('save-supplier').addEventListener('click', saveSupplier);
+
+            // حفظ المستودع
+            document.getElementById('save-warehouse').addEventListener('click', saveWarehouse);
 
             // البحث في المنتجات
             document.getElementById('product-search').addEventListener('input', filterProducts);
 
-            // تصفية المبيعات حسب التاريخ
+            // البحث في نقطة البيع
+            document.getElementById('pos-search').addEventListener('input', filterPOSProducts);
+
+            // تصفية المبيعات
             document.getElementById('filter-sales').addEventListener('click', filterSales);
+
+            // تصفية حركات المخزون
+            document.getElementById('filter-inventory').addEventListener('click', filterInventory);
         }
 
         function showSection(section) {
-            // إخفاء جميع الأقسام
             document.querySelectorAll('.content-section').forEach(sec => {
                 sec.classList.add('d-none');
             });
 
-            // إظهار القسم المطلوب
             document.getElementById(`${section}-section`).classList.remove('d-none');
 
-            // تحميل البيانات الخاصة بالقسم
             switch (section) {
                 case 'dashboard':
                     loadDashboard();
@@ -794,11 +1107,20 @@
                 case 'products':
                     loadProducts();
                     break;
+                case 'store':
+                    loadPOS();
+                    break;
+                case 'inventory':
+                    loadInventory();
+                    break;
                 case 'sales':
                     loadSales();
                     break;
-                case 'add-sale':
-                    loadAddSale();
+                case 'warehouse':
+                    loadWarehouses();
+                    break;
+                case 'suppliers':
+                    loadSuppliers();
                     break;
                 case 'reports':
                     loadReports();
@@ -806,485 +1128,570 @@
             }
         }
 
-        async function addNewProduct() {
-            if (!isConnected) {
-                alert('غير متصل بالإنترنت. يرجى التحقق من اتصالك.');
-                return;
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-SA');
+            const dateString = now.toLocaleDateString('ar-SA', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('current-time').textContent = `${dateString} - ${timeString}`;
+        }
+
+        // وظائف حفظ البيانات
+        function saveProducts() {
+            localStorage.setItem('groceryProducts', JSON.stringify(products));
+        }
+
+        function saveSales() {
+            localStorage.setItem('grocerySales', JSON.stringify(sales));
+        }
+
+        function saveInventory() {
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+        }
+
+        function saveSuppliers() {
+            localStorage.setItem('suppliers', JSON.stringify(suppliers));
+        }
+
+        function saveWarehouses() {
+            localStorage.setItem('warehouses', JSON.stringify(warehouses));
+        }
+
+        // لوحة التحكم
+        function loadDashboard() {
+            // الإحصائيات الرئيسية
+            const today = new Date().toISOString().split('T')[0];
+            const thisMonth = new Date().getMonth() + 1;
+            
+            const totalSalesValue = sales.reduce((sum, sale) => sum + sale.total, 0);
+            const monthlySales = sales.filter(s => new Date(s.date).getMonth() + 1 === thisMonth)
+                                    .reduce((sum, sale) => sum + sale.total, 0);
+            
+            document.getElementById('total-sales').textContent = monthlySales.toFixed(2) + ' ريال';
+            document.getElementById('total-products').textContent = products.length;
+            
+            const inventoryValue = products.reduce((sum, p) => sum + (p.cost * p.quantity), 0);
+            document.getElementById('total-inventory-value').textContent = inventoryValue.toFixed(2) + ' ريال';
+            
+            document.getElementById('total-suppliers').textContent = suppliers.length;
+
+            // الإحصائيات السريعة
+            const todaySales = sales.filter(s => s.date === today);
+            document.getElementById('today-sales-count').textContent = todaySales.length;
+
+            const lowStock = products.filter(p => p.quantity <= p.alertLevel).length;
+            document.getElementById('low-stock-count').textContent = lowStock;
+
+            const todayMovements = inventory.filter(m => m.date === today).length;
+            document.getElementById('today-movements').textContent = todayMovements;
+
+            // التنبيهات
+            const alertsContainer = document.getElementById('inventory-alerts');
+            const lowStockProducts = products.filter(p => p.quantity <= p.alertLevel && p.quantity > 0);
+            
+            if (lowStockProducts.length === 0) {
+                alertsContainer.innerHTML = '<div class="alert alert-success">لا توجد تنبيهات للمخزون</div>';
+            } else {
+                alertsContainer.innerHTML = '';
+                lowStockProducts.forEach(product => {
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-warning d-flex justify-content-between align-items-center';
+                    alert.innerHTML = `
+                        <div>
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>${product.name}</strong> - المخزون منخفض (${product.quantity} وحدة)
+                        </div>
+                        <button class="btn btn-sm btn-outline-warning" onclick="reorderProduct(${product.id})">
+                            <i class="fas fa-truck me-1"></i>طلب
+                        </button>
+                    `;
+                    alertsContainer.appendChild(alert);
+                });
             }
 
-            const name = document.getElementById('product-name').value.trim();
+            // آخر الحركات
+            const activitiesContainer = document.getElementById('recent-activities');
+            const recentActivities = inventory.slice(-5).reverse();
+            
+            if (recentActivities.length === 0) {
+                activitiesContainer.innerHTML = '<p class="text-muted text-center">لا توجد حركات حديثة</p>';
+            } else {
+                activitiesContainer.innerHTML = '';
+                recentActivities.forEach(activity => {
+                    const activityDiv = document.createElement('div');
+                    activityDiv.className = 'inventory-movement ' + 
+                        (activity.type === 'دخول' ? 'movement-in' : 
+                         activity.type === 'خروج' ? 'movement-out' : 'movement-transfer');
+                    
+                    const icon = activity.type === 'دخول' ? 'fas fa-arrow-down text-success' :
+                                activity.type === 'خروج' ? 'fas fa-arrow-up text-danger' :
+                                'fas fa-exchange-alt text-primary';
+                    
+                    activityDiv.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <i class="${icon} me-2"></i>
+                                <strong>${activity.productName}</strong>
+                            </div>
+                            <span>${activity.quantity} وحدة</span>
+                        </div>
+                        <small class="text-muted">${activity.date} - ${activity.notes || 'بدون ملاحظات'}</small>
+                    `;
+                    activitiesContainer.appendChild(activityDiv);
+                });
+            }
+        }
+
+        // إدارة المنتجات
+        function loadProducts() {
+            const tbody = document.getElementById('products-table-body');
+            tbody.innerHTML = '';
+
+            products.forEach(product => {
+                const statusClass = product.quantity > product.alertLevel ? 'status-available' :
+                                  product.quantity > 0 ? 'status-low' : 'status-out';
+                const statusText = product.quantity > product.alertLevel ? 'متوفر' :
+                                  product.quantity > 0 ? 'منخفض' : 'نفذ';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td><i class="fas fa-box text-primary"></i></td>
+                    <td><strong>${product.name}</strong></td>
+                    <td><span class="badge bg-secondary">${product.category}</span></td>
+                    <td>${product.price.toFixed(2)} ريال</td>
+                    <td>${product.quantity}</td>
+                    <td>${product.warehouse}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary me-1" onclick="editProduct(${product.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function saveProduct() {
+            const name = document.getElementById('product-name').value;
             const category = document.getElementById('product-category').value;
             const price = parseFloat(document.getElementById('product-price').value);
             const cost = parseFloat(document.getElementById('product-cost').value);
             const quantity = parseInt(document.getElementById('product-quantity').value);
-            const description = document.getElementById('product-description').value.trim();
+            const warehouse = document.getElementById('product-warehouse').value;
+            const alertLevel = parseInt(document.getElementById('product-alert').value) || 10;
+            const description = document.getElementById('product-description').value;
 
-            // التحقق من صحة البيانات
-            if (!name || !category || price <= 0 || cost <= 0 || quantity < 0) {
-                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
-                return;
-            }
+            const newProduct = {
+                id: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1,
+                name,
+                category,
+                price,
+                cost,
+                quantity,
+                warehouse,
+                alertLevel,
+                description,
+                barcode: `PRD${Date.now().toString().slice(-6)}`
+            };
 
-            // عرض مؤشر التحميل
-            const btnText = document.getElementById('add-product-btn-text');
-            const spinner = document.getElementById('add-product-spinner');
-            btnText.textContent = 'جاري الإضافة...';
-            spinner.classList.remove('d-none');
+            products.push(newProduct);
+            saveProducts();
 
-            try {
-                currentProductId++;
-                const productId = `product${currentProductId}`;
-                
-                const newProduct = {
-                    name,
-                    category,
-                    price,
-                    cost,
-                    quantity,
-                    description,
-                    createdAt: new Date().toISOString()
-                };
+            // تسجيل حركة دخول المخزون
+            const movement = {
+                id: inventory.length + 1,
+                date: new Date().toISOString().split('T')[0],
+                type: 'دخول',
+                productId: newProduct.id,
+                productName: newProduct.name,
+                quantity: quantity,
+                fromTo: `مورد → ${warehouse}`,
+                notes: 'إضافة منتج جديد',
+                user: 'مدير النظام'
+            };
+            inventory.push(movement);
+            saveInventory();
 
-                await set(ref(database, `products/${productId}`), newProduct);
-
-                // إعادة تعيين النموذج
-                document.getElementById('add-product-form').reset();
-
-                // إظهار رسالة نجاح
-                alert('تم إضافة السلعة بنجاح!');
-
-                // الانتقال إلى قسم إدارة السلع
-                showSection('products');
-            } catch (error) {
-                console.error('خطأ في إضافة المنتج:', error);
-                alert('حدث خطأ أثناء إضافة السلعة. يرجى المحاولة مرة أخرى.');
-            } finally {
-                // إعادة تعيين زر الإضافة
-                btnText.textContent = 'إضافة السلعة';
-                spinner.classList.add('d-none');
-            }
-        }
-
-        function loadProducts() {
-            const tbody = document.getElementById('products-table-body');
+            // إغلاق النموذج وتحديث البيانات
+            bootstrap.Modal.getInstance(document.getElementById('addProductModal')).hide();
+            document.getElementById('add-product-form').reset();
             
-            if (!isConnected) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="text-center text-danger">
-                            <i class="fas fa-wifi-slash me-2"></i>
-                            غير متصل بالإنترنت
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            if (products.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">
-                            لا توجد سلع مسجلة
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = '';
-
-            products.forEach(product => {
-                const status = product.quantity > 10 ?
-                    '<span class="badge bg-success">متوفر</span>' :
-                    (product.quantity > 0 ?
-                        '<span class="badge bg-warning">مخزون منخفض</span>' :
-                        '<span class="badge bg-danger">غير متوفر</span>');
-
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${product.id.replace('product', '')}</td>
-                    <td>${product.name}</td>
-                    <td>${product.category}</td>
-                    <td>${product.price.toFixed(2)} ريال</td>
-                    <td>${product.quantity}</td>
-                    <td>${status}</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary edit-product" data-id="${product.id}">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-sm btn-danger delete-product" data-id="${product.id}">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-
-            // إضافة مستمعي الأحداث للأزرار
-            document.querySelectorAll('.edit-product').forEach(button => {
-                button.addEventListener('click', function () {
-                    const productId = this.getAttribute('data-id');
-                    editProduct(productId);
-                });
-            });
-
-            document.querySelectorAll('.delete-product').forEach(button => {
-                button.addEventListener('click', function () {
-                    const productId = this.getAttribute('data-id');
-                    deleteProduct(productId);
-                });
-            });
+            alert('تم إضافة المنتج بنجاح!');
+            loadProducts();
+            loadDashboard();
         }
 
-        function editProduct(id) {
-            const product = products.find(p => p.id === id);
-            if (!product) return;
-
-            document.getElementById('edit-product-id').value = product.id;
-            document.getElementById('edit-product-name').value = product.name;
-            document.getElementById('edit-product-category').value = product.category;
-            document.getElementById('edit-product-price').value = product.price;
-            document.getElementById('edit-product-quantity').value = product.quantity;
-
-            const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
-            modal.show();
-        }
-
-        async function saveProductChanges() {
-            if (!isConnected) {
-                alert('غير متصل بالإنترنت. يرجى التحقق من اتصالك.');
-                return;
-            }
-
-            const id = document.getElementById('edit-product-id').value;
-            const name = document.getElementById('edit-product-name').value.trim();
-            const category = document.getElementById('edit-product-category').value;
-            const price = parseFloat(document.getElementById('edit-product-price').value);
-            const quantity = parseInt(document.getElementById('edit-product-quantity').value);
-
-            if (!name || !category || price <= 0 || quantity < 0) {
-                alert('يرجى ملء جميع الحقول بشكل صحيح');
-                return;
-            }
-
-            // عرض مؤشر التحميل
-            const btnText = document.getElementById('save-changes-text');
-            const spinner = document.getElementById('save-changes-spinner');
-            btnText.textContent = 'جاري الحفظ...';
-            spinner.classList.remove('d-none');
-
-            try {
-                await update(ref(database, `products/${id}`), {
-                    name,
-                    category,
-                    price,
-                    quantity,
-                    updatedAt: new Date().toISOString()
-                });
-
-                const modal = bootstrap.Modal.getInstance(document.getElementById('editProductModal'));
-                modal.hide();
-
-                alert('تم تحديث السلعة بنجاح!');
-            } catch (error) {
-                console.error('خطأ في تحديث المنتج:', error);
-                alert('حدث خطأ أثناء تحديث السلعة. يرجى المحاولة مرة أخرى.');
-            } finally {
-                // إعادة تعيين الزر
-                btnText.textContent = 'حفظ التغييرات';
-                spinner.classList.add('d-none');
-            }
-        }
-
-        async function deleteProduct(id) {
-            if (!isConnected) {
-                alert('غير متصل بالإنترنت. يرجى التحقق من اتصالك.');
-                return;
-            }
-
-            if (!confirm('هل أنت متأكد من حذف هذه السلعة؟')) {
-                return;
-            }
-
-            try {
-                await remove(ref(database, `products/${id}`));
-                alert('تم حذف السلعة بنجاح!');
-            } catch (error) {
-                console.error('خطأ في حذف المنتج:', error);
-                alert('حدث خطأ أثناء حذف السلعة. يرجى المحاولة مرة أخرى.');
-            }
-        }
-
-        function filterProducts() {
-            const searchTerm = document.getElementById('product-search').value.toLowerCase();
-            const rows = document.querySelectorAll('#products-table-body tr');
-
-            rows.forEach(row => {
-                const productName = row.cells[1].textContent.toLowerCase();
-                if (productName.includes(searchTerm)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        }
-
-        function updateProductSelect() {
-            const select = document.getElementById('product-select');
-            
-            if (!isConnected) {
-                select.innerHTML = '<option value="">غير متصل بالإنترنت</option>';
-                return;
-            }
-
-            if (products.length === 0) {
-                select.innerHTML = '<option value="">لا توجد سلع متاحة</option>';
-                return;
-            }
-
-            select.innerHTML = '<option value="">اختر سلعة</option>';
+        // نقطة البيع
+        function loadPOS() {
+            const container = document.getElementById('pos-products-list');
+            container.innerHTML = '';
 
             products.forEach(product => {
                 if (product.quantity > 0) {
-                    const option = document.createElement('option');
-                    option.value = product.id;
-                    option.textContent = `${product.name} - ${product.price.toFixed(2)} ريال (${product.quantity} متوفر)`;
-                    select.appendChild(option);
+                    const productCard = document.createElement('div');
+                    productCard.className = 'col-md-3 mb-3';
+                    productCard.innerHTML = `
+                        <div class="card product-card h-100" onclick="addToCart(${product.id})">
+                            <div class="card-body text-center">
+                                <div class="mb-2">
+                                    <i class="fas fa-box fa-2x text-primary"></i>
+                                </div>
+                                <h6 class="card-title">${product.name}</h6>
+                                <p class="text-muted small mb-1">${product.category}</p>
+                                <p class="text-success fw-bold mb-2">${product.price.toFixed(2)} ريال</p>
+                                <span class="badge bg-light text-dark">المتبقي: ${product.quantity}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(productCard);
                 }
             });
+
+            updateCartDisplay();
         }
 
-        function addToCart() {
-            if (!isConnected) {
-                alert('غير متصل بالإنترنت. يرجى التحقق من اتصالك.');
-                return;
-            }
-
-            const productId = document.getElementById('product-select').value;
-            const quantity = parseInt(document.getElementById('sale-quantity').value);
-
-            if (!productId || quantity < 1) {
-                alert('يرجى اختيار سلعة وكمية صحيحة');
-                return;
-            }
-
+        function addToCart(productId) {
             const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            if (quantity > product.quantity) {
-                alert(`الكمية المطلوبة (${quantity}) تتجاوز الكمية المتاحة (${product.quantity})`);
+            if (!product || product.quantity <= 0) {
+                alert('المنتج غير متوفر في المخزون');
                 return;
             }
 
-            // التحقق مما إذا كانت السلعة موجودة بالفعل في السلة
             const existingItem = cart.find(item => item.productId === productId);
             if (existingItem) {
-                existingItem.quantity += quantity;
-                existingItem.total = existingItem.quantity * existingItem.price;
+                if (existingItem.quantity < product.quantity) {
+                    existingItem.quantity++;
+                    existingItem.total = existingItem.quantity * existingItem.price;
+                } else {
+                    alert('الكمية المطلوبة تتجاوز المخزون المتاح');
+                    return;
+                }
             } else {
                 cart.push({
                     productId: product.id,
                     name: product.name,
-                    quantity: quantity,
                     price: product.price,
-                    total: quantity * product.price
+                    quantity: 1,
+                    total: product.price
                 });
             }
 
             updateCartDisplay();
-            document.getElementById('sale-quantity').value = 1;
         }
 
         function updateCartDisplay() {
-            const tbody = document.getElementById('cart-items');
-            
-            if (cart.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="text-center text-muted">
-                            لم يتم إضافة أي سلع بعد
-                        </td>
-                    </tr>
-                `;
-            } else {
-                tbody.innerHTML = '';
-            }
+            const container = document.getElementById('pos-cart-items');
+            const subtotalEl = document.getElementById('pos-subtotal');
+            const totalEl = document.getElementById('pos-total');
+            const completeBtn = document.getElementById('complete-sale');
 
-            let itemsCount = 0;
+            container.innerHTML = '';
             let subtotal = 0;
 
-            cart.forEach((item, index) => {
-                itemsCount += item.quantity;
-                subtotal += item.total;
-
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${item.name}</td>
-                    <td>${item.quantity}</td>
-                    <td>${item.price.toFixed(2)} ريال</td>
-                    <td>${item.total.toFixed(2)} ريال</td>
-                    <td>
-                        <button class="btn btn-sm btn-danger remove-from-cart" data-index="${index}">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-
-            document.getElementById('items-count').textContent = itemsCount;
-            document.getElementById('subtotal').textContent = subtotal.toFixed(2) + ' ريال';
-            document.getElementById('total-amount').textContent = subtotal.toFixed(2) + ' ريال';
-
-            // تفعيل/تعطيل زر إتمام البيع
-            document.getElementById('complete-sale').disabled = cart.length === 0;
-
-            // إضافة مستمعي الأحداث لأزرار الحذف
-            document.querySelectorAll('.remove-from-cart').forEach(button => {
-                button.addEventListener('click', function () {
-                    const index = parseInt(this.getAttribute('data-index'));
-                    cart.splice(index, 1);
-                    updateCartDisplay();
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">السلة فارغة</p>';
+                completeBtn.disabled = true;
+            } else {
+                cart.forEach((item, index) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cart-item';
+                    itemDiv.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">${item.name}</h6>
+                                <small class="text-muted">${item.price.toFixed(2)} ريال × ${item.quantity}</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="me-3">${item.total.toFixed(2)} ريال</span>
+                                <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${index})">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(itemDiv);
+                    subtotal += item.total;
                 });
-            });
-        }
-
-        async function completeSale() {
-            if (!isConnected) {
-                alert('غير متصل بالإنترنت. يرجى التحقق من اتصالك.');
-                return;
+                completeBtn.disabled = false;
             }
 
+            subtotalEl.textContent = subtotal.toFixed(2) + ' ريال';
+            totalEl.textContent = subtotal.toFixed(2) + ' ريال';
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function clearCart() {
+            if (cart.length > 0 && confirm('هل تريد إفراغ السلة؟')) {
+                cart = [];
+                updateCartDisplay();
+            }
+        }
+
+        function completeSale() {
             if (cart.length === 0) return;
 
-            // التحقق من المخزون قبل إتمام البيع
+            // التحقق من توفر المخزون
             for (const item of cart) {
                 const product = products.find(p => p.id === item.productId);
                 if (!product || product.quantity < item.quantity) {
-                    alert(`الكمية غير كافية لسلعة: ${item.name}`);
+                    alert(`الكمية غير متوفرة للمنتج: ${item.name}`);
                     return;
                 }
             }
 
-            // عرض مؤشر التحميل
-            const btnText = document.getElementById('complete-sale-text');
-            const spinner = document.getElementById('complete-sale-spinner');
-            btnText.textContent = 'جاري المعالجة...';
-            spinner.classList.remove('d-none');
-            document.getElementById('complete-sale').disabled = true;
+            // إنشاء الفاتورة
+            const saleId = sales.length > 0 ? Math.max(...sales.map(s => s.id)) + 1 : 1;
+            const newSale = {
+                id: saleId,
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toLocaleTimeString(),
+                items: [...cart],
+                subtotal: cart.reduce((sum, item) => sum + item.total, 0),
+                tax: 0,
+                discount: 0,
+                total: cart.reduce((sum, item) => sum + item.total, 0),
+                paymentMethod: 'نقدي',
+                customer: 'عميل نقدي',
+                invoiceNumber: `INV${String(saleId).padStart(5, '0')}`
+            };
 
-            try {
-                currentSaleId++;
-                const saleId = `sale${currentSaleId}`;
-                
-                // إنشاء فاتورة جديدة
-                const newSale = {
-                    date: new Date().toISOString().split('T')[0],
-                    timestamp: new Date().toISOString(),
-                    items: [...cart],
-                    total: cart.reduce((sum, item) => sum + item.total, 0),
-                    itemsCount: cart.reduce((count, item) => count + item.quantity, 0)
-                };
+            // تحديث المخزون وتسجيل الحركات
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (product) {
+                    product.quantity -= item.quantity;
 
-                // تحديث المخزون في قاعدة البيانات
-                const updates = {};
-                updates[`sales/${saleId}`] = newSale;
+                    // تسجيل حركة الخروج
+                    const movement = {
+                        id: inventory.length + 1,
+                        date: newSale.date,
+                        type: 'خروج',
+                        productId: product.id,
+                        productName: product.name,
+                        quantity: item.quantity,
+                        fromTo: `${product.warehouse} → عميل`,
+                        notes: `بيع - فاتورة ${newSale.invoiceNumber}`,
+                        user: 'نقطة البيع'
+                    };
+                    inventory.push(movement);
+                }
+            });
 
-                cart.forEach(item => {
-                    const product = products.find(p => p.id === item.productId);
-                    if (product) {
-                        const newQuantity = product.quantity - item.quantity;
-                        updates[`products/${item.productId}/quantity`] = newQuantity;
-                    }
-                });
+            // حفظ البيانات
+            sales.push(newSale);
+            saveProducts();
+            saveSales();
+            saveInventory();
 
-                await update(ref(database), updates);
+            // طباعة الفاتورة
+            printInvoice(newSale);
 
-                // إعادة تعيين السلة
-                cart = [];
-                updateCartDisplay();
-                updateProductSelect();
-
-                alert(`تم إتمام البيع بنجاح! إجمالي الفاتورة: ${newSale.total.toFixed(2)} ريال`);
-
-                // الانتقال إلى قسم المبيعات
-                showSection('sales');
-            } catch (error) {
-                console.error('خطأ في إتمام البيع:', error);
-                alert('حدث خطأ أثناء إتمام البيع. يرجى المحاولة مرة أخرى.');
-            } finally {
-                // إعادة تعيين الزر
-                btnText.textContent = 'إتمام البيع';
-                spinner.classList.add('d-none');
-                document.getElementById('complete-sale').disabled = cart.length === 0;
-            }
+            // إعادة تعيين
+            cart = [];
+            updateCartDisplay();
+            alert('تم إتمام البيع بنجاح!');
         }
 
-        function loadSales() {
-            const tbody = document.getElementById('sales-table-body');
-            
-            if (!isConnected) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="text-center text-danger">
-                            <i class="fas fa-wifi-slash me-2"></i>
-                            غير متصل بالإنترنت
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
+        function printInvoice(sale) {
+            let receipt = `
+                <div style="font-family: Arial, sans-serif; max-width: 300px; margin: 0 auto;">
+                    <h3 style="text-align: center; color: #2c5aa0;">فاتورة البيع</h3>
+                    <hr>
+                    <p><strong>رقم الفاتورة:</strong> ${sale.invoiceNumber}</p>
+                    <p><strong>التاريخ:</strong> ${sale.date} ${sale.time}</p>
+                    <hr>
+            `;
 
-            if (sales.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="text-center text-muted">
-                            لا توجد مبيعات مسجلة
-                        </td>
-                    </tr>
+            sale.items.forEach(item => {
+                receipt += `
+                    <p style="margin: 5px 0;">
+                        ${item.name} × ${item.quantity} = ${item.total.toFixed(2)} ريال
+                    </p>
                 `;
-                return;
-            }
+            });
 
+            receipt += `
+                    <hr>
+                    <p style="text-align: right; font-weight: bold;">
+                        الإجمالي: ${sale.total.toFixed(2)} ريال
+                    </p>
+                    <p style="text-align: center; color: #666; font-size: 12px;">
+                        شكراً لزيارتكم
+                    </p>
+                </div>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(receipt);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // إدارة المخزون
+        function loadInventory() {
+            const tbody = document.getElementById('inventory-table-body');
             tbody.innerHTML = '';
 
-            sales.sort((a, b) => new Date(b.timestamp || b.date) - new Date(a.timestamp || a.date));
+            const movements = inventory.slice().reverse(); // أحدث الحركات أولاً
 
-            sales.forEach(sale => {
+            movements.forEach(movement => {
+                const typeBadge = movement.type === 'دخول' ? 'badge bg-success' :
+                                 movement.type === 'خروج' ? 'badge bg-danger' :
+                                 movement.type === 'تحويل' ? 'badge bg-primary' : 'badge bg-warning';
+
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${sale.id.replace('sale', '')}</td>
-                    <td>#${sale.id.replace('sale', '')}</td>
-                    <td>${sale.date}</td>
-                    <td>${sale.total.toFixed(2)} ريال</td>
-                    <td>${sale.itemsCount || sale.items.reduce((count, item) => count + item.quantity, 0)}</td>
+                    <td>${movement.id}</td>
+                    <td>${movement.date}</td>
+                    <td><span class="badge ${typeBadge}">${movement.type}</span></td>
+                    <td>${movement.productName}</td>
+                    <td>${movement.quantity}</td>
+                    <td>${movement.fromTo}</td>
+                    <td>${movement.notes || '-'}</td>
+                    <td>${movement.user}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // تحديث الإحصائيات
+            document.getElementById('total-items').textContent = products.length;
+            
+            const thisMonth = new Date().getMonth() + 1;
+            const monthMovements = inventory.filter(m => 
+                new Date(m.date).getMonth() + 1 === thisMonth
+            ).length;
+            document.getElementById('month-movements').textContent = monthMovements;
+            
+            const lowInventory = products.filter(p => p.quantity <= p.alertLevel).length;
+            document.getElementById('low-inventory').textContent = lowInventory;
+
+            // تحديث قائمة المنتجات في نموذج الحركة
+            updateMovementProducts();
+        }
+
+        function updateMovementProducts() {
+            const select = document.getElementById('movement-product');
+            select.innerHTML = '<option value="">اختر المنتج</option>';
+            
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} (${product.quantity} متوفر)`;
+                select.appendChild(option);
+            });
+        }
+
+        function saveMovement() {
+            const type = document.getElementById('movement-type').value;
+            const productId = parseInt(document.getElementById('movement-product').value);
+            const quantity = parseInt(document.getElementById('movement-quantity').value);
+            const notes = document.getElementById('movement-notes').value;
+
+            if (!type || !productId || !quantity) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                alert('المنتج غير موجود');
+                return;
+            }
+
+            // التحقق من المخزون في حالة الخروج
+            if (type === 'خروج' && product.quantity < quantity) {
+                alert('الكمية المطلوبة تتجاوز المخزون المتاح');
+                return;
+            }
+
+            // تحديث كمية المنتج
+            if (type === 'دخول') {
+                product.quantity += quantity;
+            } else if (type === 'خروج') {
+                product.quantity -= quantity;
+            }
+
+            // تسجيل الحركة
+            const movement = {
+                id: inventory.length + 1,
+                date: new Date().toISOString().split('T')[0],
+                type: type,
+                productId: product.id,
+                productName: product.name,
+                quantity: quantity,
+                fromTo: type === 'دخول' ? 'مورد → ' + product.warehouse : 
+                       type === 'خروج' ? product.warehouse + ' → عميل' : 'تحويل',
+                notes: notes,
+                user: 'مدير النظام'
+            };
+
+            inventory.push(movement);
+            saveProducts();
+            saveInventory();
+
+            // إغلاق النموذج وتحديث البيانات
+            bootstrap.Modal.getInstance(document.getElementById('addMovementModal')).hide();
+            document.getElementById('movement-form').reset();
+            
+            alert('تم حفظ الحركة بنجاح');
+            loadInventory();
+            loadDashboard();
+        }
+
+        // إدارة المبيعات
+        function loadSales() {
+            const tbody = document.getElementById('sales-table-body');
+            tbody.innerHTML = '';
+
+            sales.slice().reverse().forEach(sale => {
+                const totalItems = sale.items.reduce((sum, item) => sum + item.quantity, 0);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${sale.id}</td>
+                    <td><strong>${sale.invoiceNumber}</strong></td>
+                    <td>${sale.date}<br><small>${sale.time}</small></td>
+                    <td>${sale.customer}</td>
+                    <td>${totalItems}</td>
+                    <td><span class="fw-bold text-success">${sale.total.toFixed(2)} ريال</span></td>
+                    <td><span class="badge bg-light text-dark">${sale.paymentMethod}</span></td>
                     <td>
-                        <button class="btn btn-sm btn-info view-sale" data-id="${sale.id}">
+                        <button class="btn btn-sm btn-info" onclick="viewSaleDetails(${sale.id})">
                             <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="printInvoice(${JSON.stringify(sale)})">
+                            <i class="fas fa-print"></i>
                         </button>
                     </td>
                 `;
                 tbody.appendChild(row);
             });
-
-            // إضافة مستمعي الأحداث لأزرار عرض التفاصيل
-            document.querySelectorAll('.view-sale').forEach(button => {
-                button.addEventListener('click', function () {
-                    const saleId = this.getAttribute('data-id');
-                    viewSaleDetails(saleId);
-                });
-            });
         }
 
-        function viewSaleDetails(id) {
-            const sale = sales.find(s => s.id === id);
+        function viewSaleDetails(saleId) {
+            const sale = sales.find(s => s.id === saleId);
             if (!sale) return;
 
-            let details = `تفاصيل الفاتورة #${id.replace('sale', '')}\n\n`;
-            details += `التاريخ: ${sale.date}\n\n`;
-            details += 'السلع المشتراة:\n';
+            let details = `تفاصيل الفاتورة #${sale.invoiceNumber}\n\n`;
+            details += `التاريخ: ${sale.date} ${sale.time}\n`;
+            details += `العميل: ${sale.customer}\n`;
+            details += `طريقة الدفع: ${sale.paymentMethod}\n\n`;
+            details += `المنتجات:\n`;
             sale.items.forEach(item => {
-                details += `• ${item.name} - ${item.quantity} × ${item.price.toFixed(2)} ريال = ${item.total.toFixed(2)} ريال\n`;
+                details += `- ${item.name} × ${item.quantity} = ${item.total.toFixed(2)} ريال\n`;
             });
             details += `\nالإجمالي: ${sale.total.toFixed(2)} ريال`;
 
@@ -1293,284 +1700,282 @@
 
         function filterSales() {
             const dateFilter = document.getElementById('sales-date-filter').value;
-            if (!dateFilter) {
-                loadSales();
-                return;
-            }
+            loadSales(); // سيتم تطبيق الفلتر لاحقاً
+        }
 
-            const filteredSales = sales.filter(sale => sale.date === dateFilter);
-            const tbody = document.getElementById('sales-table-body');
-            
-            if (filteredSales.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="text-center text-muted">
-                            لا توجد مبيعات في هذا التاريخ
-                        </td>
-                    </tr>
+        // إدارة المستودعات
+        function loadWarehouses() {
+            const container = document.getElementById('warehouses-container');
+            container.innerHTML = '';
+
+            warehouses.forEach(warehouse => {
+                const warehouseProducts = products.filter(p => p.warehouse === warehouse.name);
+                const totalValue = warehouseProducts.reduce((sum, p) => sum + (p.cost * p.quantity), 0);
+                const capacityPercent = warehouse.capacity ? (warehouse.current / warehouse.capacity * 100) : 0;
+
+                const card = document.createElement('div');
+                card.className = 'col-md-4 mb-4';
+                card.innerHTML = `
+                    <div class="card warehouse-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-warehouse me-2"></i>${warehouse.name}
+                            </h5>
+                            <p class="text-muted">
+                                <i class="fas fa-map-marker-alt me-2"></i>${warehouse.location}
+                            </p>
+                            <div class="mb-3">
+                                <small class="text-muted">السعة:</small>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: ${capacityPercent}%">
+                                        ${Math.round(capacityPercent)}%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <h6>${warehouseProducts.length}</h6>
+                                    <small>عدد المنتجات</small>
+                                </div>
+                                <div class="col-6">
+                                    <h6>${totalValue.toFixed(2)}</h6>
+                                    <small>القيمة (ريال)</small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="text-center">
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewWarehouseDetails('${warehouse.name}')">
+                                    <i class="fas fa-list"></i> عرض التفاصيل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 `;
-                return;
-            }
+                container.appendChild(card);
+            });
+        }
 
+        function saveWarehouse() {
+            const name = document.getElementById('warehouse-name').value;
+            const location = document.getElementById('warehouse-location').value;
+            const capacity = parseInt(document.getElementById('warehouse-capacity').value) || 0;
+            const manager = document.getElementById('warehouse-manager').value;
+
+            const newWarehouse = {
+                id: warehouses.length + 1,
+                name,
+                location,
+                capacity,
+                current: 0,
+                manager
+            };
+
+            warehouses.push(newWarehouse);
+            saveWarehouses();
+
+            // إغلاق النموذج وتحديث البيانات
+            bootstrap.Modal.getInstance(document.getElementById('addWarehouseModal')).hide();
+            document.getElementById('warehouse-form').reset();
+            
+            alert('تم إضافة المستودع بنجاح');
+            loadWarehouses();
+        }
+
+        // إدارة الموردين
+        function loadSuppliers() {
+            const tbody = document.getElementById('suppliers-table-body');
             tbody.innerHTML = '';
 
-            filteredSales.forEach(sale => {
+            suppliers.forEach(supplier => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${sale.id.replace('sale', '')}</td>
-                    <td>#${sale.id.replace('sale', '')}</td>
-                    <td>${sale.date}</td>
-                    <td>${sale.total.toFixed(2)} ريال</td>
-                    <td>${sale.itemsCount || sale.items.reduce((count, item) => count + item.quantity, 0)}</td>
+                    <td>${supplier.id}</td>
+                    <td><strong>${supplier.name}</strong></td>
+                    <td>${supplier.phone}</td>
+                    <td>${supplier.email || '-'}</td>
+                    <td>${supplier.products ? supplier.products.join(', ') : '-'}</td>
+                    <td>${supplier.lastOrder || '-'}</td>
+                    <td><span class="badge bg-success">نشط</span></td>
                     <td>
-                        <button class="btn btn-sm btn-info view-sale" data-id="${sale.id}">
-                            <i class="fas fa-eye"></i>
+                        <button class="btn btn-sm btn-primary me-1">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="placeOrder(${supplier.id})">
+                            <i class="fas fa-shopping-cart"></i>
                         </button>
                     </td>
                 `;
                 tbody.appendChild(row);
             });
-
-            // إعادة إضافة مستمعي الأحداث
-            document.querySelectorAll('.view-sale').forEach(button => {
-                button.addEventListener('click', function () {
-                    const saleId = this.getAttribute('data-id');
-                    viewSaleDetails(saleId);
-                });
-            });
         }
 
-        function loadDashboard() {
-            if (!isConnected) {
-                // إظهار رسالة عدم الاتصال
-                document.getElementById('total-products').textContent = '--';
-                document.getElementById('today-sales').textContent = '--';
-                document.getElementById('today-revenue').textContent = '--';
-                document.getElementById('low-stock').textContent = '--';
-                
-                document.getElementById('top-products-list').innerHTML = `
-                    <div class="text-center text-danger">
-                        <i class="fas fa-wifi-slash me-2"></i>
-                        غير متصل بالإنترنت
-                    </div>
-                `;
-                
-                document.getElementById('recent-sales-list').innerHTML = `
-                    <div class="text-center text-danger">
-                        <i class="fas fa-wifi-slash me-2"></i>
-                        غير متصل بالإنترنت
-                    </div>
-                `;
-                return;
-            }
+        function saveSupplier() {
+            const name = document.getElementById('supplier-name').value;
+            const phone = document.getElementById('supplier-phone').value;
+            const email = document.getElementById('supplier-email').value;
+            const address = document.getElementById('supplier-address').value;
 
-            // إحصائيات أساسية
-            document.getElementById('total-products').textContent = products.length;
+            const newSupplier = {
+                id: suppliers.length + 1,
+                name,
+                phone,
+                email,
+                address,
+                products: [],
+                lastOrder: null
+            };
 
-            const today = new Date().toISOString().split('T')[0];
-            const todaySales = sales.filter(sale => sale.date === today);
-            document.getElementById('today-sales').textContent = todaySales.length;
+            suppliers.push(newSupplier);
+            saveSuppliers();
 
-            const todayRevenue = todaySales.reduce((sum, sale) => sum + sale.total, 0);
-            document.getElementById('today-revenue').textContent = todayRevenue.toFixed(2) + ' ريال';
-
-            const lowStockCount = products.filter(p => p.quantity > 0 && p.quantity <= 10).length;
-            document.getElementById('low-stock').textContent = lowStockCount;
-
-            // السلع الأكثر مبيعاً
-            const productSales = {};
-            sales.forEach(sale => {
-                sale.items.forEach(item => {
-                    if (!productSales[item.productId]) {
-                        const product = products.find(p => p.id === item.productId);
-                        productSales[item.productId] = { 
-                            name: product ? product.name : item.name, 
-                            quantity: 0 
-                        };
-                    }
-                    productSales[item.productId].quantity += item.quantity;
-                });
-            });
-
-            const topProducts = Object.values(productSales)
-                .sort((a, b) => b.quantity - a.quantity)
-                .slice(0, 5);
-
-            const topProductsList = document.getElementById('top-products-list');
-            topProductsList.innerHTML = '';
-
-            if (topProducts.length === 0) {
-                topProductsList.innerHTML = '<p class="text-muted">لا توجد مبيعات حتى الآن</p>';
-            } else {
-                topProducts.forEach((product, index) => {
-                    const item = document.createElement('div');
-                    item.className = 'd-flex justify-content-between align-items-center mb-2';
-                    item.innerHTML = `
-                        <span>${index + 1}. ${product.name}</span>
-                        <span class="badge bg-primary">${product.quantity}</span>
-                    `;
-                    topProductsList.appendChild(item);
-                });
-            }
-
-            // آخر المبيعات
-            const recentSales = sales.slice(-5).reverse();
-            const recentSalesList = document.getElementById('recent-sales-list');
-            recentSalesList.innerHTML = '';
-
-            if (recentSales.length === 0) {
-                recentSalesList.innerHTML = '<p class="text-muted">لا توجد مبيعات حتى الآن</p>';
-            } else {
-                recentSales.forEach(sale => {
-                    const item = document.createElement('div');
-                    item.className = 'd-flex justify-content-between align-items-center mb-2';
-                    item.innerHTML = `
-                        <div>
-                            <div>فاتورة #${sale.id.replace('sale', '')}</div>
-                            <small class="text-muted">${sale.date}</small>
-                        </div>
-                        <span class="fw-bold">${sale.total.toFixed(2)} ريال</span>
-                    `;
-                    recentSalesList.appendChild(item);
-                });
-            }
+            // إغلاق النموذج وتحديث البيانات
+            bootstrap.Modal.getInstance(document.getElementById('addSupplierModal')).hide();
+            document.getElementById('supplier-form').reset();
+            
+            alert('تم إضافة المورد بنجاح');
+            loadSuppliers();
         }
 
-        function loadAddSale() {
-            updateProductSelect();
-        }
-
+        // التقارير
         function loadReports() {
-            if (!isConnected) {
-                // إظهار رسالة عدم الاتصال
-                document.getElementById('sales-chart').style.display = 'none';
-                document.getElementById('products-chart').style.display = 'none';
-                document.getElementById('low-stock-table').innerHTML = `
-                    <tr>
-                        <td colspan="4" class="text-center text-danger">
-                            <i class="fas fa-wifi-slash me-2"></i>
-                            غير متصل بالإنترنت
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            // تقرير المبيعات
+            // مخطط المبيعات
             const salesCtx = document.getElementById('sales-chart').getContext('2d');
-            salesCtx.canvas.style.display = 'block';
+            const last7Days = Array.from({length: 7}, (_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                return d.toISOString().split('T')[0];
+            }).reverse();
 
-            // تجميع المبيعات حسب التاريخ
-            const salesByDate = {};
-            sales.forEach(sale => {
-                if (!salesByDate[sale.date]) {
-                    salesByDate[sale.date] = 0;
-                }
-                salesByDate[sale.date] += sale.total;
+            const salesData = last7Days.map(date => {
+                const daySales = sales.filter(s => s.date === date);
+                return daySales.reduce((sum, sale) => sum + sale.total, 0);
             });
 
-            const dates = Object.keys(salesByDate).sort().slice(-7); // آخر 7 أيام
-            const salesData = dates.map(date => salesByDate[date]);
-
-            if (window.salesChart instanceof Chart) {
-                window.salesChart.destroy();
-            }
-
-            window.salesChart = new Chart(salesCtx, {
+            new Chart(salesCtx, {
                 type: 'line',
                 data: {
-                    labels: dates,
+                    labels: last7Days.map(d => d.split('-')[2]),
                     datasets: [{
                         label: 'المبيعات (ريال)',
                         data: salesData,
                         borderColor: '#2c5aa0',
                         backgroundColor: 'rgba(44, 90, 160, 0.1)',
-                        tension: 0.3,
-                        fill: true
+                        tension: 0.3
                     }]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: {
-                            position: 'top',
-                        },
-                        title: {
-                            display: true,
-                            text: 'المبيعات خلال الأسبوع الماضي'
-                        }
+                        legend: { position: 'top' }
                     }
                 }
             });
 
-            // تقرير السلع حسب الفئة
+            // مخطط المنتجات
             const productsCtx = document.getElementById('products-chart').getContext('2d');
-            productsCtx.canvas.style.display = 'block';
+            const categories = [...new Set(products.map(p => p.category))];
+            const categoryCounts = categories.map(cat => 
+                products.filter(p => p.category === cat).length
+            );
 
-            const categories = {};
-            products.forEach(product => {
-                if (!categories[product.category]) {
-                    categories[product.category] = 0;
-                }
-                categories[product.category]++;
-            });
-
-            if (window.productsChart instanceof Chart) {
-                window.productsChart.destroy();
-            }
-
-            window.productsChart = new Chart(productsCtx, {
-                type: 'doughnut',
+            new Chart(productsCtx, {
+                type: 'pie',
                 data: {
-                    labels: Object.keys(categories),
+                    labels: categories,
                     datasets: [{
-                        data: Object.values(categories),
-                        backgroundColor: [
-                            '#2c5aa0', '#ffc107', '#28a745', '#dc3545', '#6f42c1', '#fd7e14'
-                        ]
+                        data: categoryCounts,
+                        backgroundColor: ['#2c5aa0', '#ffc107', '#28a745', '#dc3545', '#6f42c1', '#fd7e14']
                     }]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: {
-                            position: 'bottom',
-                        },
-                        title: {
-                            display: true,
-                            text: 'توزيع السلع حسب الفئة'
-                        }
+                        legend: { position: 'bottom' }
                     }
                 }
             });
+        }
 
-            // جدول المخزون المنخفض
-            const lowStockTable = document.getElementById('low-stock-table');
-            lowStockTable.innerHTML = '';
+        // وظائف مساعدة
+        function filterProducts() {
+            const searchTerm = document.getElementById('product-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#products-table-body tr');
 
-            const lowStockProducts = products.filter(p => p.quantity > 0 && p.quantity <= 10)
-                .sort((a, b) => a.quantity - b.quantity);
+            rows.forEach(row => {
+                const productName = row.cells[2].textContent.toLowerCase();
+                if (productName.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
 
-            if (lowStockProducts.length === 0) {
-                lowStockTable.innerHTML = '<tr><td colspan="4" class="text-center text-muted">لا توجد سلع منخفضة المخزون</td></tr>';
+        function filterPOSProducts() {
+            const searchTerm = document.getElementById('pos-search').value.toLowerCase();
+            const cards = document.querySelectorAll('#pos-products-list .product-card');
+
+            cards.forEach(card => {
+                const productName = card.querySelector('.card-title').textContent.toLowerCase();
+                if (productName.includes(searchTerm)) {
+                    card.parentElement.style.display = '';
+                } else {
+                    card.parentElement.style.display = 'none';
+                }
+            });
+        }
+
+        function filterInventory() {
+            // تطبيق فلتر التاريخ على حركات المخزون
+            loadInventory();
+        }
+
+        function reorderProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const quantity = prompt(`كمية الطلب للمنتج: ${product.name}`, 50);
+            if (quantity && !isNaN(quantity) && parseInt(quantity) > 0) {
+                // هنا يمكن إضافة منطق إرسال الطلب للمورد
+                alert(`تم طلب ${quantity} وحدة من ${product.name} من المورد`);
+            }
+        }
+
+        function editProduct(productId) {
+            alert('ميزة التعديل قيد التطوير');
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                products = products.filter(p => p.id !== productId);
+                saveProducts();
+                loadProducts();
+                alert('تم حذف المنتج بنجاح');
+            }
+        }
+
+        function placeOrder(supplierId) {
+            const supplier = suppliers.find(s => s.id === supplierId);
+            if (!supplier) return;
+
+            alert(`طلب شراء من ${supplier.name}\nسيتم تطوير هذه الميزة قريباً`);
+        }
+
+        function viewWarehouseDetails(warehouseName) {
+            const warehouseProducts = products.filter(p => p.warehouse === warehouseName);
+            
+            let details = `منتجات المستودع: ${warehouseName}\n\n`;
+            if (warehouseProducts.length === 0) {
+                details += 'لا توجد منتجات في هذا المستودع';
             } else {
-                lowStockProducts.forEach(product => {
-                    const status = product.quantity <= 5 ?
-                        '<span class="badge bg-danger">منخفض جداً</span>' :
-                        '<span class="badge bg-warning">منخفض</span>';
-
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${product.name}</td>
-                        <td>${product.quantity}</td>
-                        <td>10</td>
-                        <td>${status}</td>
-                    `;
-                    lowStockTable.appendChild(row);
+                warehouseProducts.forEach(product => {
+                    details += `- ${product.name}: ${product.quantity} وحدة (${product.price} ريال)\n`;
                 });
             }
+            
+            alert(details);
         }
     </script>
 </body>
-
 </html>
